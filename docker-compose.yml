@@ -1,0 +1,10 @@
+services:
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./src:/work/src
+      - ./tests:/work/tests
+      - ./pyproject.toml:/work/pyproject.toml
+    command: ["sh", "-c", "ruff check src tests && pytest -q"]

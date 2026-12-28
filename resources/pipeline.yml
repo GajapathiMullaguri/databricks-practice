@@ -1,0 +1,24 @@
+resources:
+  pipelines:
+    retail_pipeline:
+      name: retail_lakehouse
+      serverless: true
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.bronze.name}
+      channel: CURRENT
+      # Serverless pipelines reject whl libraries ("Whl libraries are not
+      # supported"), so the synced sources are imported via root_path. The
+      # wheel artifact is still built/uploaded by every deploy (see
+      # databricks.yml) and is used by the job tasks.
+      root_path: ../src
+      libraries:
+        - glob:
+            include: ../src/pipeline/**
+      configuration:
+        retail.catalog: ${var.catalog}
+        retail.bronze_schema: ${resources.schemas.bronze.name}
+        retail.silver_schema: ${resources.schemas.silver.name}
+        retail.gold_schema: ${resources.schemas.gold.name}
+        retail.landing_path: /Volumes/${var.catalog}/${resources.schemas.ops.name}/${resources.volumes.landing.name}
+      tags:
+        project: retail

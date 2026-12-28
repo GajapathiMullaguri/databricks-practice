@@ -1,0 +1,44 @@
+# Unity Catalog objects. In dev, schema names get a "dev_<you>_" prefix.
+# Grants are declarative: adjust principals per environment (groups/service
+# principals in real projects).
+resources:
+  schemas:
+    bronze:
+      catalog_name: ${var.catalog}
+      name: retail_bronze
+      comment: Raw data as received
+      grants:
+        - principal: ${workspace.current_user.userName}
+          privileges: [SELECT]
+    silver:
+      catalog_name: ${var.catalog}
+      name: retail_silver
+      comment: Validated and conformed data
+      grants:
+        - principal: ${workspace.current_user.userName}
+          privileges: [SELECT]
+    gold:
+      catalog_name: ${var.catalog}
+      name: retail_gold
+      comment: Business-level tables
+      grants:
+        - principal: ${workspace.current_user.userName}
+          privileges: [SELECT]
+        # NOTE: grant SELECT to a team group here in real projects, e.g.
+        #   - principal: retail-analysts
+        #     privileges: [SELECT]
+        # (The built-in "users" group does not exist on this workspace.)
+    ops:
+      catalog_name: ${var.catalog}
+      name: retail_ops
+      comment: Landing files and run audit
+      grants:
+        - principal: ${workspace.current_user.userName}
+          privileges: [SELECT]
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.ops.name}
+      name: landing
+      volume_type: MANAGED

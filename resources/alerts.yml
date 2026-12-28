@@ -1,0 +1,28 @@
+# SQL alert: fires when the daily job recorded a non-successful publish in
+# the last 24 hours (run_audit is written by the record_run task on every run).
+resources:
+  alerts:
+    failed_run_alert:
+      display_name: Retail failed quality runs
+      warehouse_id: ${var.warehouse_id}
+      query_text: >
+        SELECT count(*) AS failed_runs
+        FROM ${var.catalog}.${resources.schemas.ops.name}.run_audit
+        WHERE recorded_at >= current_timestamp() - INTERVAL 1 DAY
+          AND coalesce(publish_result, '') <> 'success'
+      evaluation:
+        source:
+          name: failed_runs
+        comparison_operator: GREATER_THAN
+        threshold:
+          value:
+            double_value: 0
+        notification:
+          subscriptions:
+            - user_email: ${workspace.current_user.userName}
+      schedule:
+        quartz_cron_schedule: "0 0 * * * ?"
+        timezone_id: ${var.timezone}
+        pause_status: ${var.pause_status}
+      run_as:
+        user_name: ${workspace.current_user.userName}

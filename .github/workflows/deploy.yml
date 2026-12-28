@@ -1,0 +1,27 @@
+name: Deploy Databricks bundle
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: # adds a "Run workflow" button
+
+concurrency: deploy-prod
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: test # nothing is deployed unless the tests pass
+    runs-on: ubuntu-latest
+    environment: prod # GitHub environment; some plans allow a required reviewer here
+    env:
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle validate -t prod
+      - run: databricks bundle deploy -t prod

@@ -1,0 +1,18 @@
+# Local test environment: Python 3.11 + Java 17 + PySpark, matching CI (.github/workflows/ci.yml).
+# Lets Spark tests run on Windows without a local JDK/Hadoop setup.
+FROM python:3.11-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends default-jre-headless \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+
+COPY requirements-dev.txt .
+RUN pip install --no-cache-dir -r requirements-dev.txt
+
+COPY pyproject.toml ./
+COPY src ./src
+COPY tests ./tests
+
+CMD ["sh", "-c", "ruff check src tests && pytest -q"]
